@@ -1,0 +1,35 @@
+.info-icon {
+    display: inline-flex;
+    cursor: help;
+    transition: all 0.2s ease;
+}
+.info-icon:hover {
+    transform: scale(1.2);
+}
+
+/* Tema amber untuk Tippy.js */
+.tippy-box[data-theme~='amber'] {
+    background-color: #fbbf24;
+    color: #7c2d12;
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    font-size: 0.9rem;
+    padding: 0.25rem 0.5rem;
+    max-width: 250px !important;
+}
+
+.tippy-box[data-theme~='amber'][data-placement^='top'] > .tippy-arrow::before {
+    border-top-color: #fbbf24;
+}
+
+.tippy-box[data-theme~='amber'][data-placement^='bottom'] > .tippy-arrow::before {
+    border-bottom-color: #fbbf24;
+}
+
+.tippy-box[data-theme~='amber'][data-placement^='left'] > .tippy-arrow::before {
+    border-left-color: #fbbf24;
+}
+
+.tippy-box[data-theme~='amber'][data-placement^='right'] > .tippy-arrow::before {
+    border-right-color: #fbbf24;
+}
