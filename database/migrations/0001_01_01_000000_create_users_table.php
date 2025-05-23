@@ -13,9 +13,11 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('uid')->unique(); //unique id
             $table->string('fullname');
             $table->string('phone')->unique();
             $table->string('password');
+            $table->string('grant_access')->default('pelanggan'); // pelanggan, admin, superadmin
             $table->rememberToken();
             $table->timestamps();
         });

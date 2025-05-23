@@ -1,0 +1,102 @@
+/* Menambahkan kemampuan scroll pada sidebar */
+#user-sidebar .mt-4.px-2,
+#mobile-sidebar .mt-4.px-2 {
+    overflow-y: auto;
+    max-height: calc(100vh - 250px);
+    padding-bottom: 80px; /* Ruang untuk tombol keluar */
+}
+
+/* Mengubah posisi tombol keluar agar tidak menimpa menu navigasi */
+#user-sidebar .absolute.bottom-0,
+#mobile-sidebar .absolute.bottom-0 {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    background-color: #3c2a21; /* Warna konsisten untuk semua sidebar */
+    margin-top: auto;
+}
+
+/* Menyesuaikan struktur sidebar sebagai flex column */
+#user-sidebar,
+#mobile-sidebar {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Definisi warna yang konsisten */
+.bg-brown-800 {
+    background-color: #3c2a21 !important;
+}
+.bg-brown-900 {
+    background-color: #1a1207 !important;
+}
+.bg-brown-700 {
+    background-color: #5c3d2e !important;
+}
+.text-brown-900 {
+    color: #1a1207 !important;
+}
+
+/* Reset untuk memastikan sidebar benar-benar tersembunyi di awal */
+#mobile-sidebar {
+    transform: translateX(-100%) !important;
+    visibility: hidden !important;
+    position: fixed !important;
+    left: -100% !important; /* Posisi awal jauh di luar layar */
+    transition: all 0.3s ease-in-out !important;
+}
+
+@media (max-width: 1023px) {
+    /* Pastikan sidebar desktop benar-benar tersembunyi di mobile */
+    #user-sidebar {
+        display: none !important;
+        width: 0 !important;
+        visibility: hidden !important;
+        overflow: hidden !important;
+    }
+    
+    /* Hanya tampilkan sidebar mobile saat class open aktif */
+    #mobile-sidebar.open {
+        transform: translateX(0) !important;
+        visibility: visible !important;
+        left: 0 !important;
+    }
+    
+    body.sidebar-open {
+        overflow: hidden !important;
+    }
+    
+    #sidebar-overlay.opacity-50 {
+        opacity: 0.5 !important;
+        pointer-events: auto !important;
+    }
+    
+    /* Pastikan tombol keluar tampil di sidebar mobile */
+    #mobile-sidebar .absolute.bottom-0 {
+        display: block !important;
+        visibility: visible !important;
+    }
+    
+    /* Pastikan elemen dengan w-0 tersembunyi kecuali pada sidebar mobile */
+    .w-0:not(#mobile-sidebar *) {
+        width: 0 !important;
+        visibility: hidden !important;
+        display: none !important;
+    }
+    
+    /* Khusus untuk tombol keluar pada sidebar mobile */
+    #mobile-sidebar .absolute.bottom-0 {
+        position: absolute !important;
+        bottom: 0 !important;
+        width: 100% !important;
+        display: block !important;
+        visibility: visible !important;
+        z-index: 50 !important;
+    }
+
+    /* Pastikan konten utama menggunakan lebar penuh */
+    main {
+        padding-left: 0 !important;
+        width: 100% !important;
+    }
+}

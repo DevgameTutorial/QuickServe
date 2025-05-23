@@ -1,4 +1,10 @@
 document.addEventListener('DOMContentLoaded', function() {
+    // Variabel untuk OTP
+    let otpTimerInterval;
+    let otpCode = null;
+    let otpResendTimeout = 300; // 5 menit dalam detik
+    let registerData = {};
+    
     // Elemen-elemen tab dan form
     const loginTab = document.getElementById('login-tab');
     const registerTab = document.getElementById('register-tab');
@@ -204,6 +210,290 @@ document.addEventListener('DOMContentLoaded', function() {
         inactiveForm.classList.add('hidden');
     }
 
+        // Event listener untuk tab login
+    loginTab.addEventListener('click', function() {
+        switchTab(loginTab, registerTab, loginForm, registerForm);
+    });
+    
+    // Modal OTP dan verifikasi
+    const otpModal = document.getElementById('otp-modal');
+    const closeOtpModal = document.getElementById('close-otp-modal');
+    const otpInputs = document.querySelectorAll('.otp-input');
+    const verifyOtpButton = document.getElementById('verify-otp');
+    const resendOtpButton = document.getElementById('resend-otp');
+    const countdownTimer = document.getElementById('countdown-timer');
+    const registerButton = document.getElementById('register-button');
+    const registerFormElement = document.getElementById('register-form-element');
+    
+    if (registerButton) {
+        registerButton.addEventListener('click', function() {
+            // Validasi form registrasi
+            const fullname = document.getElementById('register-fullname').value;
+            const phone = document.getElementById('register-phone').value;
+            const password = document.getElementById('register-password').value;
+            const passwordConfirm = document.getElementById('register-password-confirm').value;
+            
+            // Validasi sederhana
+            if (!fullname || !phone || !password || !passwordConfirm) {
+                alert('Semua kolom harus diisi!');
+                return;
+            }
+            
+            if (password !== passwordConfirm) {
+                alert('Konfirmasi password tidak cocok!');
+                return;
+            }
+            
+            // Simpan data untuk dikirim nanti
+            registerData = {
+                fullname: fullname,
+                phone: phone,
+                password: password,
+                password_confirmation: passwordConfirm
+            };
+            
+            // Mengirim OTP ke WhatsApp pengguna
+            sendOTP(phone);
+        });
+    }
+    
+    // Fungsi untuk mengirim OTP melalui WhatsApp menggunakan Fonnte
+    function sendOTP(phoneNumber) {
+        // Generate OTP 6 digit random
+        otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+        
+        // Tambahkan kode negara Indonesia jika belum ada
+        if (phoneNumber.startsWith('0')) {
+            phoneNumber = '62' + phoneNumber.substring(1);
+        } else if (!phoneNumber.startsWith('62')) {
+            phoneNumber = '62' + phoneNumber;
+        }
+        
+        // Pesan OTP
+        const message = `*QuickServe OTP Verification*\n\nKode verifikasi Anda: *${otpCode}*\n\nKode ini berlaku untuk 5 menit. Jangan bagikan kode ini kepada siapapun.`;
+        
+        // Kirim request ke backend untuk mengirim OTP
+        fetch('/send-otp', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({
+                phone: phoneNumber,
+                message: message,
+                otp: otpCode
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Tampilkan modal OTP
+                showOTPModal();
+                // Mulai timer
+                startOTPTimer();
+            } else {
+                alert('Gagal mengirim OTP: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Terjadi kesalahan saat mengirim OTP. Silahkan coba lagi.');
+        });
+    }
+    
+    // Fungsi untuk menampilkan modal OTP
+    function showOTPModal() {
+        otpModal.classList.remove('hidden');
+        otpModal.classList.add('show');
+        otpInputs[0].focus();
+        
+        // Reset nilai input OTP
+        otpInputs.forEach(input => {
+            input.value = '';
+            input.classList.remove('shake-error');
+        });
+    }
+    
+    // Fungsi untuk menyembunyikan modal OTP
+    function hideOTPModal() {
+        otpModal.classList.add('hidden');
+        otpModal.classList.remove('show');
+        
+        // Hentikan timer
+        clearInterval(otpTimerInterval);
+        
+        // Reset nilai input OTP
+        otpInputs.forEach(input => {
+            input.value = '';
+        });
+    }
+    
+    // Fungsi untuk memulai timer OTP
+    function startOTPTimer() {
+        // Reset timer
+        clearInterval(otpTimerInterval);
+        
+        // Atur waktu mundur (5 menit)
+        let timeLeft = otpResendTimeout;
+        resendOtpButton.disabled = true;
+        
+        // Update tampilan timer
+        updateTimerDisplay(timeLeft);
+        
+        // Mulai interval untuk menghitung mundur
+        otpTimerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerDisplay(timeLeft);
+            
+            if (timeLeft <= 0) {
+                clearInterval(otpTimerInterval);
+                resendOtpButton.disabled = false;
+                countdownTimer.textContent = 'Waktu habis';
+            }
+        }, 1000);
+    }
+    
+    // Fungsi untuk memperbarui tampilan timer
+    function updateTimerDisplay(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+        countdownTimer.textContent = `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+    }
+    
+    // Event handling untuk input OTP
+    otpInputs.forEach((input, index) => {
+        // Pindah ke input berikutnya saat mengetik
+        input.addEventListener('input', function() {
+            if (this.value.length === 1) {
+                if (index < otpInputs.length - 1) {
+                    otpInputs[index + 1].focus();
+                } else {
+                    this.blur(); // Sembunyikan keyboard jika ini input terakhir
+                }
+            }
+        });
+        
+        // Pindah ke input sebelumnya saat menghapus
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Backspace' && !this.value && index > 0) {
+                otpInputs[index - 1].focus();
+            }
+        });
+        
+        // Pastikan hanya angka yang bisa diinput
+        input.addEventListener('keydown', function(e) {
+            // Izinkan: angka, backspace, delete, tab, escape, enter
+            if (!/^\d$/.test(e.key) && 
+                ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowLeft', 'ArrowRight'].indexOf(e.key) === -1) {
+                e.preventDefault();
+            }
+        });
+        
+        // Akomodasi paste OTP
+        input.addEventListener('paste', function(e) {
+            e.preventDefault();
+            const pasteData = e.clipboardData.getData('text').trim().substring(0, otpInputs.length);
+            
+            if (/^\d+$/.test(pasteData)) {
+                for (let i = 0; i < pasteData.length; i++) {
+                    if (i + index < otpInputs.length) {
+                        otpInputs[i + index].value = pasteData[i];
+                    }
+                }
+                
+                // Fokus ke input terakhir atau setelah paste
+                const focusIndex = Math.min(index + pasteData.length, otpInputs.length - 1);
+                otpInputs[focusIndex].focus();
+            }
+        });
+    });
+    
+    // Event listener untuk tombol verifikasi OTP
+    if (verifyOtpButton) {
+        verifyOtpButton.addEventListener('click', function() {
+            // Ambil nilai OTP dari input
+            let enteredOTP = '';
+            otpInputs.forEach(input => {
+                enteredOTP += input.value;
+            });
+            
+            // Validasi panjang OTP
+            if (enteredOTP.length !== 6) {
+                // Animasi error pada input yang kosong
+                otpInputs.forEach(input => {
+                    if (!input.value) {
+                        input.classList.add('shake-error');
+                        // Hapus class setelah animasi selesai
+                        setTimeout(() => {
+                            input.classList.remove('shake-error');
+                        }, 500);
+                    }
+                });
+                return;
+            }
+            
+            // Verifikasi OTP
+            if (enteredOTP === otpCode) {
+                // Jika OTP valid, submit form registrasi
+                hideOTPModal();
+                
+                // Buat hidden input untuk CSRF token jika belum ada
+                const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+                
+                // Kirim data registrasi ke server
+                fetch('/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: JSON.stringify(registerData)
+                })
+                .then(response => {
+                    if (response.redirected) {
+                        window.location.href = response.url;
+                    } else {
+                        return response.json();
+                    }
+                })
+                .then(data => {
+                    if (data && !data.success) {
+                        alert('Registrasi gagal: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Terjadi kesalahan saat melakukan registrasi. Silahkan coba lagi.');
+                });
+            } else {
+                // Jika OTP tidak valid, tampilkan animasi error
+                otpInputs.forEach(input => {
+                    input.classList.add('shake-error');
+                    // Hapus class setelah animasi selesai
+                    setTimeout(() => {
+                        input.classList.remove('shake-error');
+                    }, 500);
+                });
+            }
+        });
+    }
+    
+    // Event listener untuk tombol kirim ulang OTP
+    if (resendOtpButton) {
+        resendOtpButton.addEventListener('click', function() {
+            if (!this.disabled) {
+                // Kirim ulang OTP
+                sendOTP(registerData.phone);
+            }
+        });
+    }
+    
+    // Event listener untuk tombol tutup modal OTP
+    if (closeOtpModal) {
+        closeOtpModal.addEventListener('click', hideOTPModal);
+    }
+    
     // Event listener untuk tab login
     loginTab.addEventListener('click', function() {
         switchTab(loginTab, registerTab, loginForm, registerForm);

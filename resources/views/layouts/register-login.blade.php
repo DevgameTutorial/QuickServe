@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>QuickServe - Login & Register</title>
     <link href="{{ asset('css/tailwindcss-output/output.css') }}" rel="stylesheet">
     <link href="{{ asset('css/layouts/register-login.css') }}" rel="stylesheet">
@@ -86,7 +87,7 @@
             <!-- Register Form -->
             <div id="register-form" class="p-7 transition-opacity duration-300 {{ isset($activeTab) && $activeTab == 'register' ? '' : 'hidden' }}">
                 <h2 class="text-2xl font-bold mb-6 text-center text-brown-900 font-serif">Buat Akun Baru</h2>
-                <form action="{{ route('register') }}" method="POST">
+                <form id="register-form-element" action="{{ route('register') }}" method="POST">
                     @csrf
                     <div class="mb-4">
                         <label for="register-fullname" class="block text-amber-400 text-sm font-medium mb-2">Nama Lengkap</label>
@@ -116,8 +117,38 @@
                         <label for="register-password-confirm" class="block text-amber-400 text-sm font-medium mb-2">Konfirmasi Password</label>
                         <input type="password" id="register-password-confirm" name="password_confirmation" class="w-full px-4 py-3 border border-amber-200 border-opacity-60 rounded-lg transition-all duration-200 focus:outline-none focus:ring-3 focus:ring-amber-500 focus:ring-opacity-30 focus:border-amber-500 bg-white bg-opacity-50 backdrop-blur-sm" placeholder="Masukkan ulang password" required>
                     </div>
-                    <button type="submit" class="w-full bg-amber-400 text-brown-900 py-3.5 rounded-lg font-medium transition-all duration-200 border-none cursor-pointer shadow-md hover:bg-amber-500 hover:-translate-y-0.5 hover:shadow-lg">Daftar</button>
+                    <button id="register-button" type="button" class="w-full bg-amber-400 text-brown-900 py-3.5 rounded-lg font-medium transition-all duration-200 border-none cursor-pointer shadow-md hover:bg-amber-500 hover:-translate-y-0.5 hover:shadow-lg">Daftar</button>
                 </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal OTP -->
+    <div id="otp-modal" class="fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50 hidden" style="display: none;">
+        <div class="bg-white rounded-lg p-8 shadow-lg max-w-md w-full relative transform transition-all">
+            <button id="close-otp-modal" class="absolute top-3 right-3 text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="text-center">
+                <i class="fas fa-shield-alt text-amber-500 text-4xl mb-4"></i>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Verifikasi OTP</h2>
+                <p class="text-gray-600 mb-6">Kode OTP telah dikirim ke WhatsApp Anda. Masukkan kode 6 digit untuk melanjutkan.</p>
+                
+                <div class="flex justify-center space-x-2 mb-6">
+                    <input type="text" class="otp-input w-12 h-12 text-center text-xl font-bold border-2 border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500" maxlength="1" autofocus>
+                    <input type="text" class="otp-input w-12 h-12 text-center text-xl font-bold border-2 border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500" maxlength="1">
+                    <input type="text" class="otp-input w-12 h-12 text-center text-xl font-bold border-2 border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500" maxlength="1">
+                    <input type="text" class="otp-input w-12 h-12 text-center text-xl font-bold border-2 border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500" maxlength="1">
+                    <input type="text" class="otp-input w-12 h-12 text-center text-xl font-bold border-2 border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500" maxlength="1">
+                    <input type="text" class="otp-input w-12 h-12 text-center text-xl font-bold border-2 border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500" maxlength="1">
+                </div>
+                
+                <div class="text-center mb-6">
+                    <span id="countdown-timer" class="text-amber-600 font-medium">05:00</span>
+                    <p class="text-sm text-gray-500 mt-1">Tidak menerima kode? <button id="resend-otp" class="text-amber-500 hover:text-amber-600 font-medium disabled:opacity-50 disabled:cursor-not-allowed" disabled>Kirim ulang</button></p>
+                </div>
+                
+                <button id="verify-otp" class="w-full bg-amber-400 text-brown-900 py-3.5 rounded-lg font-medium transition-all duration-200 border-none cursor-pointer shadow-md hover:bg-amber-500 hover:-translate-y-0.5 hover:shadow-lg">Verifikasi</button>
             </div>
         </div>
     </div>

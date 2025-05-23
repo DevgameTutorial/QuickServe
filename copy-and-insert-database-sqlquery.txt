@@ -1,0 +1,109 @@
+-- Query untuk membuat database baru
+CREATE DATABASE IF NOT EXISTS quickserve_backup;
+
+-- Query untuk membuat tabel-tabel dari database lama ke database baru
+CREATE TABLE IF NOT EXISTS quickserve_backup.users LIKE quickserve.users;
+CREATE TABLE IF NOT EXISTS quickserve_backup.password_reset_tokens LIKE quickserve.password_reset_tokens;
+CREATE TABLE IF NOT EXISTS quickserve_backup.sessions LIKE quickserve.sessions;
+CREATE TABLE IF NOT EXISTS quickserve_backup.cache LIKE quickserve.cache;
+CREATE TABLE IF NOT EXISTS quickserve_backup.cache_locks LIKE quickserve.cache_locks;
+CREATE TABLE IF NOT EXISTS quickserve_backup.jobs LIKE quickserve.jobs;
+CREATE TABLE IF NOT EXISTS quickserve_backup.job_batches LIKE quickserve.job_batches;
+CREATE TABLE IF NOT EXISTS quickserve_backup.failed_jobs LIKE quickserve.failed_jobs;
+CREATE TABLE IF NOT EXISTS quickserve_backup.category LIKE quickserve.category;
+CREATE TABLE IF NOT EXISTS quickserve_backup.menu_items LIKE quickserve.menu_items;
+
+-- Query untuk menyalin data dari database lama ke database baru dengan satu perintah
+INSERT INTO quickserve_backup.users SELECT * FROM quickserve.users;
+INSERT INTO quickserve_backup.password_reset_tokens SELECT * FROM quickserve.password_reset_tokens;
+INSERT INTO quickserve_backup.sessions SELECT * FROM quickserve.sessions;
+INSERT INTO quickserve_backup.cache SELECT * FROM quickserve.cache;
+INSERT INTO quickserve_backup.cache_locks SELECT * FROM quickserve.cache_locks;
+INSERT INTO quickserve_backup.jobs SELECT * FROM quickserve.jobs;
+INSERT INTO quickserve_backup.job_batches SELECT * FROM quickserve.job_batches;
+INSERT INTO quickserve_backup.failed_jobs SELECT * FROM quickserve.failed_jobs;
+INSERT INTO quickserve_backup.category SELECT * FROM quickserve.category;
+INSERT INTO quickserve_backup.menu_items SELECT * FROM quickserve.menu_items;
+
+
+-- Query untuk menyalin data dari tabel database lama ke database baru
+INSERT IGNORE INTO quickserve_backup.users (id, uid, fullname, phone, password, grant_access, remember_token, created_at, updated_at)
+SELECT id, uid, fullname, phone, password, grant_access, remember_token, created_at, updated_at
+FROM quickserve.users;
+
+INSERT IGNORE INTO quickserve_backup.password_reset_tokens (phone, token, created_at)
+SELECT phone, token, created_at
+FROM quickserve.password_reset_tokens;
+
+INSERT IGNORE INTO quickserve_backup.sessions (id, user_id, ip_address, user_agent, payload, last_activity)
+SELECT id, user_id, ip_address, user_agent, payload, last_activity
+FROM quickserve.sessions;
+
+INSERT IGNORE INTO quickserve_backup.cache (`key`, value, expiration)
+SELECT `key`, value, expiration
+FROM quickserve.cache;
+
+INSERT IGNORE INTO quickserve_backup.cache_locks (`key`, owner, expiration)
+SELECT `key`, owner, expiration
+FROM quickserve.cache_locks;
+
+INSERT IGNORE INTO quickserve_backup.jobs (id, queue, payload, attempts, reserved_at, available_at, created_at)
+SELECT id, queue, payload, attempts, reserved_at, available_at, created_at
+FROM quickserve.jobs;
+
+INSERT IGNORE INTO quickserve_backup.job_batches (id, name, total_jobs, pending_jobs, failed_jobs, failed_job_ids, options, cancelled_at, created_at, finished_at)
+SELECT id, name, total_jobs, pending_jobs, failed_jobs, failed_job_ids, options, cancelled_at, created_at, finished_at
+FROM quickserve.job_batches;
+
+INSERT IGNORE INTO quickserve_backup.failed_jobs (id, uuid, connection, queue, payload, exception, failed_at)
+SELECT id, uuid, connection, queue, payload, exception, failed_at
+FROM quickserve.failed_jobs;
+
+INSERT IGNORE INTO quickserve_backup.category (id, name, created_at, updated_at)
+SELECT id, name, created_at, updated_at
+FROM quickserve.category;
+
+INSERT IGNORE INTO quickserve_backup.menu_items (id, name, image, additional_images, category_id, price, description, is_available, created_at, updated_at)
+SELECT id, name, image, additional_images, category_id, price, description, is_available, created_at, updated_at
+FROM quickserve.menu_items;
+
+-- Query untuk salin data berkebalikan (dari backup ke quickserve)
+INSERT IGNORE INTO quickserve.users (id, uid, fullname, phone, password, grant_access, remember_token, created_at, updated_at)
+SELECT id, uid, fullname, phone, password, grant_access, remember_token, created_at, updated_at
+FROM quickserve_backup.users;
+
+INSERT IGNORE INTO quickserve.password_reset_tokens (phone, token, created_at)
+SELECT phone, token, created_at
+FROM quickserve_backup.password_reset_tokens;
+
+INSERT IGNORE INTO quickserve.sessions (id, user_id, ip_address, user_agent, payload, last_activity)
+SELECT id, user_id, ip_address, user_agent, payload, last_activity
+FROM quickserve_backup.sessions;
+
+INSERT IGNORE INTO quickserve.cache (`key`, value, expiration)
+SELECT `key`, value, expiration
+FROM quickserve_backup.cache;
+
+INSERT IGNORE INTO quickserve.cache_locks (`key`, owner, expiration)
+SELECT `key`, owner, expiration
+FROM quickserve_backup.cache_locks;
+
+INSERT IGNORE INTO quickserve.jobs (id, queue, payload, attempts, reserved_at, available_at, created_at)
+SELECT id, queue, payload, attempts, reserved_at, available_at, created_at
+FROM quickserve_backup.jobs;
+
+INSERT IGNORE INTO quickserve.job_batches (id, name, total_jobs, pending_jobs, failed_jobs, failed_job_ids, options, cancelled_at, created_at, finished_at)
+SELECT id, name, total_jobs, pending_jobs, failed_jobs, failed_job_ids, options, cancelled_at, created_at, finished_at
+FROM quickserve_backup.job_batches;
+
+INSERT IGNORE INTO quickserve.failed_jobs (id, uuid, connection, queue, payload, exception, failed_at)
+SELECT id, uuid, connection, queue, payload, exception, failed_at
+FROM quickserve_backup.failed_jobs;
+
+INSERT IGNORE INTO quickserve.category (id, name, created_at, updated_at)
+SELECT id, name, created_at, updated_at
+FROM quickserve_backup.category;
+
+INSERT IGNORE INTO quickserve.menu_items (id, name, image, additional_images, category_id, price, description, is_available, created_at, updated_at)
+SELECT id, name, image, additional_images, category_id, price, description, is_available, created_at, updated_at
+FROM quickserve_backup.menu_items;

@@ -20,7 +20,7 @@
                     <span class="text-2xl font-bold text-amber-400 font-serif">QuickServe</span>
                 </a>
             </div>
-            
+            <!-- Profile -->
             <div class="mt-4 border-b border-brown-700 p-4">
                 <div class="flex items-center">
                     <div class="flex-shrink-0">
@@ -35,6 +35,7 @@
                 </div>
             </div>
             
+            <!-- Navigation Menu -->
             <div class="mt-4 px-2">
                 <a href="{{ route('user.dashboard') }}" class="block px-4 py-2 text-base text-amber-400 border-l-4 border-amber-400 bg-brown-700 font-medium">
                     <i class="fas fa-home mr-2"></i> Dasbor
@@ -54,6 +55,7 @@
                 </a>
             </div>
             
+            <!-- Logout -->
             <div class="absolute bottom-0 w-full p-4 border-t border-brown-700">
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf

@@ -1,0 +1,154 @@
+/* 
+ * Admin Dashboard CSS
+ * QuickServe Admin Panel Styling
+ */
+
+/* Dashboard main container styling */
+.container {
+    padding: 1.5rem;
+}
+
+/* Card styling */
+.card {
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Custom colors for admin theme */
+.text-brown-800 {
+    color: #5D4037;
+}
+
+.text-brown-900 {
+    color: #3E2723;
+}
+
+.bg-brown-800 {
+    background-color: #5D4037;
+}
+
+/* Info icon styling (for Tippy tooltips) */
+.info-icon {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.info-icon:hover {
+    opacity: 0.8;
+    transform: scale(1.1);
+}
+
+/* Tema amber untuk Tippy.js */
+.tippy-box[data-theme~='amber'] {
+    background-color: #fbbf24;
+    color: #7c2d12;
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    font-size: 0.9rem;
+    padding: 0.25rem 0.5rem;
+    max-width: 250px !important;
+}
+
+.tippy-box[data-theme~='amber'][data-placement^='top'] > .tippy-arrow::before {
+    border-top-color: #fbbf24;
+}
+
+.tippy-box[data-theme~='amber'][data-placement^='bottom'] > .tippy-arrow::before {
+    border-bottom-color: #fbbf24;
+}
+
+.tippy-box[data-theme~='amber'][data-placement^='left'] > .tippy-arrow::before {
+    border-left-color: #fbbf24;
+}
+
+.tippy-box[data-theme~='amber'][data-placement^='right'] > .tippy-arrow::before {
+    border-right-color: #fbbf24;
+}
+
+/* Chart containers */
+canvas#salesChart,
+canvas#popularItemsChart {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* Quick action cards */
+.hover\:scale-105:hover {
+    transform: scale(1.05);
+}
+
+/* Dashboard main cards */
+.border-l-4.border-blue-400 {
+    border-left-color: #42A5F5;
+}
+
+.border-l-4.border-amber-400 {
+    border-left-color: #FFB300;
+}
+
+.border-l-4.border-green-400 {
+    border-left-color: #66BB6A;
+}
+
+.border-l-4.border-purple-400 {
+    border-left-color: #AB47BC;
+}
+
+/* Status badges */
+.bg-green-100.text-green-800 {
+    background-color: #E8F5E9;
+    color: #2E7D32;
+}
+
+.bg-amber-100.text-amber-800 {
+    background-color: #FFF8E1;
+    color: #FF8F00;
+}
+
+.bg-gray-100.text-gray-800 {
+    background-color: #F5F5F5;
+    color: #424242;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .grid {
+        gap: 1rem;
+    }
+    
+    .p-6 {
+        padding: 1rem;
+    }
+}
+
+/* Empty state styling */
+.text-gray-300.text-4xl {
+    opacity: 0.5;
+}
+
+/* Welcome message animation */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h1.text-2xl {
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* Hover effects for buttons */
+.bg-amber-400:hover {
+    background-color: #FFB300;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.border-amber-400:hover {
+    background-color: rgba(255, 179, 0, 0.1);
+}

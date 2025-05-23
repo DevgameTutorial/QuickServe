@@ -21,6 +21,8 @@ class User extends Authenticatable
         'fullname',
         'phone',
         'password',
+        'uid',
+        'grant_access',
     ];
 
     /**
@@ -42,6 +44,7 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'uid' => 'integer',
         ];
     }
 }
