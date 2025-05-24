@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS quickserve_backup.job_batches LIKE quickserve.job_bat
 CREATE TABLE IF NOT EXISTS quickserve_backup.failed_jobs LIKE quickserve.failed_jobs;
 CREATE TABLE IF NOT EXISTS quickserve_backup.category LIKE quickserve.category;
 CREATE TABLE IF NOT EXISTS quickserve_backup.menu_items LIKE quickserve.menu_items;
+CREATE TABLE IF NOT EXISTS quickserve_backup.order_cart LIKE quickserve.order_cart;
 
 -- Query untuk menyalin data dari database lama ke database baru dengan satu perintah
 INSERT INTO quickserve_backup.users SELECT * FROM quickserve.users;
@@ -24,9 +25,10 @@ INSERT INTO quickserve_backup.job_batches SELECT * FROM quickserve.job_batches;
 INSERT INTO quickserve_backup.failed_jobs SELECT * FROM quickserve.failed_jobs;
 INSERT INTO quickserve_backup.category SELECT * FROM quickserve.category;
 INSERT INTO quickserve_backup.menu_items SELECT * FROM quickserve.menu_items;
+INSERT INTO quickserve_backup.order_cart SELECT * FROM quickserve.order_cart;
 
 
--- Query untuk menyalin data dari tabel database lama ke database baru
+-- Query untuk menyalin data dari tabel database original ke database backup
 INSERT IGNORE INTO quickserve_backup.users (id, uid, fullname, phone, password, grant_access, remember_token, created_at, updated_at)
 SELECT id, uid, fullname, phone, password, grant_access, remember_token, created_at, updated_at
 FROM quickserve.users;
@@ -63,11 +65,15 @@ INSERT IGNORE INTO quickserve_backup.category (id, name, created_at, updated_at)
 SELECT id, name, created_at, updated_at
 FROM quickserve.category;
 
-INSERT IGNORE INTO quickserve_backup.menu_items (id, name, image, additional_images, category_id, price, description, is_available, created_at, updated_at)
-SELECT id, name, image, additional_images, category_id, price, description, is_available, created_at, updated_at
+INSERT IGNORE INTO quickserve_backup.menu_items (id, name, image, additional_images, category_id, price, discount_price, description, is_available, created_at, updated_at)
+SELECT id, name, image, additional_images, category_id, price, discount_price, description, is_available, created_at, updated_at
 FROM quickserve.menu_items;
 
--- Query untuk salin data berkebalikan (dari backup ke quickserve)
+INSERT IGNORE INTO quickserve_backup.order_cart (id, user_id, menu_item_id, quantity, notes, created_at, updated_at)
+SELECT id, user_id, menu_item_id, quantity, notes, created_at, updated_at
+FROM quickserve.order_cart;
+
+-- Query untuk salin data berkebalikan (dari backup ke original)
 INSERT IGNORE INTO quickserve.users (id, uid, fullname, phone, password, grant_access, remember_token, created_at, updated_at)
 SELECT id, uid, fullname, phone, password, grant_access, remember_token, created_at, updated_at
 FROM quickserve_backup.users;
@@ -104,6 +110,10 @@ INSERT IGNORE INTO quickserve.category (id, name, created_at, updated_at)
 SELECT id, name, created_at, updated_at
 FROM quickserve_backup.category;
 
-INSERT IGNORE INTO quickserve.menu_items (id, name, image, additional_images, category_id, price, description, is_available, created_at, updated_at)
-SELECT id, name, image, additional_images, category_id, price, description, is_available, created_at, updated_at
+INSERT IGNORE INTO quickserve.menu_items (id, name, image, additional_images, category_id, price, discount_price, description, is_available, created_at, updated_at)
+SELECT id, name, image, additional_images, category_id, price, discount_price, description, is_available, created_at, updated_at
 FROM quickserve_backup.menu_items;
+
+INSERT IGNORE INTO quickserve.order_cart (id, user_id, menu_item_id, quantity, notes, created_at, updated_at)
+SELECT id, user_id, menu_item_id, quantity, notes, created_at, updated_at
+FROM quickserve_backup.order_cart;

@@ -53,6 +53,7 @@ class MenuFormController extends Controller
             'name' => 'required|string|max:255',
             'category_id' => 'required|exists:category,id',
             'price' => 'required|numeric|min:0',
+            'discount_price' => 'nullable|numeric|min:0',
             'description' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'additional_images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
@@ -67,6 +68,7 @@ class MenuFormController extends Controller
         $menuItem->name = $validated['name'];
         $menuItem->category_id = $validated['category_id'];
         $menuItem->price = $validated['price'];
+        $menuItem->discount_price = $validated['discount_price'] ?? 0;
         $menuItem->description = $validated['description'] ?? null;
         $menuItem->is_available = $request->has('is_available') ? 1 : 0;
 
@@ -114,6 +116,7 @@ class MenuFormController extends Controller
             'name' => 'required|string|max:255',
             'category_id' => 'required|exists:category,id',
             'price' => 'required|numeric|min:0',
+            'discount_price' => 'nullable|numeric|min:0',
             'description' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'additional_images.*' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
@@ -128,6 +131,7 @@ class MenuFormController extends Controller
         $menu->name = $validated['name'];
         $menu->category_id = $validated['category_id'];
         $menu->price = $validated['price'];
+        $menu->discount_price = $validated['discount_price'] ?? 0;
         $menu->description = $validated['description'] ?? null;
         $menu->is_available = $request->has('is_available') ? 1 : 0;
 

@@ -40,6 +40,12 @@
                 <a href="{{ route('user.dashboard') }}" class="block px-4 py-2 text-base text-amber-400 border-l-4 border-amber-400 bg-brown-700 font-medium">
                     <i class="fas fa-home mr-2"></i> Dasbor
                 </a>
+                <a href="{{ route('user.menu') }}" class="block px-4 py-2 text-base text-gray-200 hover:bg-brown-700 hover:border-amber-300 hover:text-amber-300 border-l-4 border-transparent font-medium transition duration-150 ease-in-out">
+                    <i class="fas fa-list mr-2"></i> Daftar Menu
+                </a>
+                <a href="{{ route('user.cart') }}" class="block px-4 py-2 text-base text-gray-200 hover:bg-brown-700 hover:border-amber-300 hover:text-amber-300 border-l-4 border-transparent font-medium transition duration-150 ease-in-out">
+                    <i class="fas fa-shopping-cart mr-2"></i> Keranjang Belanja
+                </a>
                 <a href="{{ route('user.orders') }}" class="block px-4 py-2 text-base text-gray-200 hover:bg-brown-700 hover:border-amber-300 hover:text-amber-300 border-l-4 border-transparent font-medium transition duration-150 ease-in-out">
                     <i class="fas fa-utensils mr-2"></i> Pesanan Saya
                 </a>
@@ -97,6 +103,12 @@
             <div class="mt-4 px-2">
                 <a href="{{ route('user.dashboard') }}" class="block px-4 py-2 text-base text-amber-400 border-l-4 border-amber-400 bg-brown-700 font-medium">
                     <i class="fas fa-home mr-2"></i> Dasbor
+                </a>
+                <a href="{{ route('user.menu') }}" class="block px-4 py-2 text-base text-gray-200 hover:bg-brown-700 hover:border-amber-300 hover:text-amber-300 border-l-4 border-transparent font-medium transition duration-150 ease-in-out">
+                    <i class="fas fa-list mr-2"></i> Daftar Menu
+                </a>
+                <a href="{{ route('user.cart') }}" class="block px-4 py-2 text-base text-gray-200 hover:bg-brown-700 hover:border-amber-300 hover:text-amber-300 border-l-4 border-transparent font-medium transition duration-150 ease-in-out">
+                    <i class="fas fa-shopping-cart mr-2"></i> Keranjang Belanja
                 </a>
                 <a href="{{ route('user.orders') }}" class="block px-4 py-2 text-base text-gray-200 hover:bg-brown-700 hover:border-amber-300 hover:text-amber-300 border-l-4 border-transparent font-medium transition duration-150 ease-in-out">
                     <i class="fas fa-utensils mr-2"></i> Pesanan Saya

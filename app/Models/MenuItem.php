@@ -18,6 +18,7 @@ class MenuItem extends Model
         'name',
         'category_id',
         'price',
+        'discount_price',
         'description',
         'image',
         'additional_images',
@@ -31,6 +32,7 @@ class MenuItem extends Model
      */
     protected $casts = [
         'price' => 'integer',
+        'discount_price' => 'integer',
         'is_available' => 'integer',
         'additional_images' => 'array'
     ];

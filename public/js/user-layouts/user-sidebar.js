@@ -7,6 +7,46 @@ document.addEventListener('DOMContentLoaded', () => {
     const userMenuButton = document.getElementById('user-menu-button');
     const userMenu = document.getElementById('user-menu');
     
+    // Fungsi untuk mengatur menu aktif berdasarkan URL saat ini
+    const setActiveNavItem = () => {
+        // Dapatkan pathname dari URL saat ini
+        const currentPath = window.location.pathname;
+        
+        // Cari semua menu link di sidebar desktop dan mobile
+        const navLinks = document.querySelectorAll('#user-sidebar a, #mobile-sidebar a');
+        
+        // Hapus kelas aktif dari semua link
+        navLinks.forEach(link => {
+            if (link.getAttribute('href') && link.getAttribute('href') !== '#') {
+                // Hapus kelas yang menunjukkan item aktif
+                link.classList.remove('text-amber-400', 'border-amber-400', 'bg-brown-700');
+                // Tambahkan kelas default untuk item tidak aktif
+                link.classList.add('text-gray-200', 'hover:bg-brown-700', 'hover:border-amber-300', 'hover:text-amber-300', 'border-transparent');
+            }
+        });
+        
+        // Cari dan aktifkan link yang sesuai dengan URL saat ini
+        navLinks.forEach(link => {
+            const href = link.getAttribute('href');
+            if (href) {
+                // Ekstrak path dari href (tanpa domain dan query params)
+                const hrefPath = new URL(href, window.location.origin).pathname;
+                
+                // Jika path saat ini cocok dengan href path atau dimulai dengan href path (untuk submenu)
+                if (currentPath === hrefPath || 
+                    (hrefPath !== '/' && currentPath.startsWith(hrefPath))) {
+                    // Hapus kelas default untuk item tidak aktif
+                    link.classList.remove('text-gray-200', 'hover:border-amber-300', 'hover:text-amber-300', 'border-transparent');
+                    // Tambahkan kelas untuk item aktif
+                    link.classList.add('text-amber-400', 'border-l-4', 'border-amber-400', 'bg-brown-700');
+                }
+            }
+        });
+    };
+    
+    // Panggil fungsi setActiveNavItem saat halaman dimuat
+    setActiveNavItem();
+    
     // Fungsi untuk membuka sidebar pada tampilan mobile
     const openMobileSidebar = () => {
         mobileSidebar.classList.remove('-translate-x-full');

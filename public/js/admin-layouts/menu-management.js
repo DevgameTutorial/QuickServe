@@ -204,14 +204,25 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Hapus menu
     function deleteMenu(id) {
+        // Gunakan FormData untuk mengirim CSRF token dengan benar
+        const formData = new FormData();
+        formData.append('_method', 'DELETE');
+        
         fetch(`/admin/menu/${id}`, {
-            method: 'DELETE',
+            method: 'POST', // Gunakan POST dengan _method=DELETE untuk Laravel
             headers: {
-                'X-CSRF-TOKEN': csrfToken,
-                'Content-Type': 'application/json'
-            }
+                'X-CSRF-TOKEN': csrfToken
+                // Jangan set 'Content-Type' dengan FormData
+            },
+            body: formData
         })
-        .then(response => response.json())
+        .then(response => {
+            // Periksa terlebih dahulu apakah response dapat diparse sebagai JSON
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
         .then(data => {
             closeModal();
             if (data.success) {
@@ -219,6 +230,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Hapus baris dari tabel
                 const row = document.querySelector(`[data-id="${id}"]`).closest('tr');
                 if (row) row.remove();
+                
+                // Jika ada elemen kartu menu, hapus juga
+                const menuCard = document.querySelector(`.menu-card[data-id="${id}"]`);
+                if (menuCard) menuCard.remove();
                 
                 // Reload halaman jika tidak ada item tersisa
                 const tableRows = document.querySelectorAll('#tabelMenu tbody tr').length;
@@ -289,15 +304,20 @@ document.addEventListener('DOMContentLoaded', function() {
             const cardStatus = card.dataset.status;
             const cardName = card.dataset.name.toLowerCase();
             
+            // Perbaikan filter kategori berdasarkan ID kategori
             const matchKategori = !kategori || cardCategory === kategori;
+            
+            // Perbaikan filter status - menyesuaikan dengan nilai 'tersedia' dan 'habis' dari data-status
             const matchStatus = !status || cardStatus === status;
+            
+            // Perbaikan pencarian nama - memastikan pencarian yang tepat
             const matchKeyword = !keyword || cardName.includes(keyword);
             
             if (matchKategori && matchStatus && matchKeyword) {
                 card.style.display = '';
                 visibleCardsCount++;
                 
-                // Catat kategori yang memiliki item terlihat
+                // Catat kategori yang memiliki item terlihat berdasarkan ID kategori
                 if (!visibleCategories[cardCategory]) {
                     visibleCategories[cardCategory] = 1;
                 } else {
@@ -311,16 +331,23 @@ document.addEventListener('DOMContentLoaded', function() {
         // Tampilkan/sembunyikan divider kategori berdasarkan hasil filter
         const categoryDividers = document.querySelectorAll('.category-divider');
         categoryDividers.forEach(divider => {
-            const categoryTitle = divider.querySelector('.category-title').textContent.toLowerCase();
+            // Cari elemen kategori terdekat dan dapatkan ID kategori dari elemen menu berikutnya
             const categorySection = divider.nextElementSibling;
+            const menuCardsInCategory = categorySection ? categorySection.querySelectorAll('.menu-card') : [];
+            let categoryId = '';
+            
+            // Coba dapatkan ID kategori dari kartu menu pertama (jika ada)
+            if (menuCardsInCategory.length > 0) {
+                categoryId = menuCardsInCategory[0].dataset.category;
+            }
             
             // Jika tidak ada item yang terlihat dalam kategori ini, sembunyikan divider dan grid kategori
-            if (!visibleCategories[categoryTitle]) {
+            if (!visibleCategories[categoryId]) {
                 divider.style.display = 'none';
-                categorySection.style.display = 'none';
+                if (categorySection) categorySection.style.display = 'none';
             } else {
                 divider.style.display = '';
-                categorySection.style.display = '';
+                if (categorySection) categorySection.style.display = '';
             }
         });
         

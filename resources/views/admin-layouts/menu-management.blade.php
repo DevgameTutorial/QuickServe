@@ -72,7 +72,14 @@
                                     <div class="p-4 flex-grow">
                                         <h3 class="text-lg font-semibold text-brown-900 mb-1">{{ $item->name }}</h3>
                                         <div class="flex justify-between items-center mb-3">
-                                            <span class="text-amber-600 font-bold">Rp {{ number_format($item->price, 0, ',', '.') }}</span>
+                                            <div>
+                                                @if($item->discount_price > 0)
+                                                <span class="text-gray-500 text-sm line-through">Rp {{ number_format($item->price, 0, ',', '.') }}</span>
+                                                <span class="text-amber-600 font-bold block">Rp {{ number_format($item->discount_price, 0, ',', '.') }}</span>
+                                                @else
+                                                <span class="text-amber-600 font-bold">Rp {{ number_format($item->price, 0, ',', '.') }}</span>
+                                                @endif
+                                            </div>
                                             <span class="px-2 py-1 rounded-full text-xs bg-amber-100 text-amber-800">
                                                 {{ $category->name }}
                                             </span>
@@ -136,6 +143,11 @@
                 <div>
                     <label for="price" class="block text-sm font-medium text-gray-700 mb-1">Harga (Rp)</label>
                     <input type="number" id="price" name="price" class="w-full border border-gray-300 rounded-md p-2" required>
+                </div>
+                <div>
+                    <label for="discount_price" class="block text-sm font-medium text-gray-700 mb-1">Harga Diskon (Rp)</label>
+                    <input type="number" id="discount_price" name="discount_price" class="w-full border border-gray-300 rounded-md p-2" value="0">
+                    <p class="text-xs text-gray-500 mt-1">Biarkan 0 jika tidak ada diskon</p>
                 </div>
                 <div>
                     <label for="description" class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>

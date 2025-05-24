@@ -56,4 +56,27 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications', function() {
         return redirect()->route('user.dashboard')->with('info', 'Halaman notifikasi sedang dalam pengembangan');
     })->name('user.notifications');
+    
+    // Route untuk halaman menu
+    Route::get('/menu', [\App\Http\Controllers\UserMenuListingController::class, 'index'])->name('user.menu');
+    Route::get('/menu-data', [\App\Http\Controllers\UserMenuListingController::class, 'getMenuData'])->name('user.menu.data');
+    Route::get('/menu/{id}', [\App\Http\Controllers\UserMenuListingController::class, 'getMenuDetail'])->name('user.menu.detail');
+    Route::post('/cart/add', [\App\Http\Controllers\UserMenuListingController::class, 'addToCart'])->name('user.cart.add');
+    
+    // Route untuk keranjang belanja
+    Route::get('/cart', [\App\Http\Controllers\CartController::class, 'index'])->name('user.cart');
+    
+    // API Routes untuk keranjang
+    Route::prefix('api')->group(function () {
+        Route::get('/cart', [\App\Http\Controllers\CartController::class, 'getCart']);
+        Route::post('/cart/add', [\App\Http\Controllers\CartController::class, 'addToCart']);
+        Route::post('/cart/{id}/update', [\App\Http\Controllers\CartController::class, 'updateCartItem']);
+        Route::delete('/cart/{id}/remove', [\App\Http\Controllers\CartController::class, 'removeCartItem']);
+        Route::delete('/cart/clear', [\App\Http\Controllers\CartController::class, 'clearCart']);
+    });
+    
+    // Menu routes
+    Route::get('/menu-items', [\App\Http\Controllers\UserMenuListingController::class, 'index'])->name('menu-listing');
+    Route::post('/search-menu', [\App\Http\Controllers\UserMenuListingController::class, 'searchMenu']);
+    Route::post('/filter-by-category', [\App\Http\Controllers\UserMenuListingController::class, 'filterByCategory']);
 });
